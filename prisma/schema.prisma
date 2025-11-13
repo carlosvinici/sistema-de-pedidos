@@ -18,6 +18,7 @@ model User {
   email     String   @unique
   name      String
   surname   String
+  password  String
   cpf       String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
