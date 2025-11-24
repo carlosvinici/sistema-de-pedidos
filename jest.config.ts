@@ -6,6 +6,8 @@ export default {
   ...tsJestPreset,
   testEnvironment: 'node',
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
+  clearMocks: true,
+  preset: 'ts-jest/presets/default-esm', // Mudança aqui
   transform: {
     '^.+\\.ts?$': [
       'ts-jest',
@@ -15,6 +17,7 @@ export default {
     ],
   },
   moduleNameMapper: {
-    '^(\\.{1,2}/.*)\\.js$': '$1', // permite importar TS sem precisar .js no final
-  },
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+    '^@/app/db/prisma$': '<rootDir>/src/app/db/prisma.ts'
+  }
 };

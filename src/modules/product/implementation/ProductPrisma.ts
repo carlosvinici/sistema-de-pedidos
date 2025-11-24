@@ -1,11 +1,12 @@
-import { prisma } from "../../../app/db/prisma.js";
+import type { PrismaClient } from "@prisma/client";
 import type { TCreateProductParms, TGetPaginatedProductsParams, TUpdateProductParams, TDeleteProductParams, TGetProductParams, TProductIdReponse, TGetPagiProductResponse } from "../ProductDtos.js";
 import type { ProductModel } from "../ProductModel.js";
 import type IProductRepository from "../ProductRepo.js";
 
 export default class ProductPrisma implements IProductRepository {
+    constructor(private readonly prismaInstance: PrismaClient) { }
     async createProduct(p: TCreateProductParms): Promise<TProductIdReponse> {
-        const createProduct = await prisma.product.create({
+        const createProduct = await this.prismaInstance.product.create({
             data: {
                 name: p.name,
                 price: p.price,
@@ -19,7 +20,7 @@ export default class ProductPrisma implements IProductRepository {
     }
 
     async deleteProduct(p: TDeleteProductParams): Promise<void> {
-        await prisma.product.delete({
+        await this.prismaInstance.product.delete({
             where: {
                 id: p.id
             }
@@ -27,12 +28,12 @@ export default class ProductPrisma implements IProductRepository {
     }
 
     async getAllProducts(): Promise<ProductModel[]> {
-        const products = await prisma.product.findMany();
+        const products = await this.prismaInstance.product.findMany();
         return products;
     }
 
     async getProduct(p: TGetProductParams): Promise<ProductModel | null> {
-        const product = await prisma.product.findUnique({
+        const product = await this.prismaInstance.product.findUnique({
             where: {
                 id: p.id
             }
@@ -42,11 +43,11 @@ export default class ProductPrisma implements IProductRepository {
     }
 
     async getPagiProducts(p: TGetPaginatedProductsParams): Promise<TGetPagiProductResponse> {
-        const [totalCount, products] = await prisma.$transaction([
-            prisma.product.count({
+        const [totalCount, products] = await this.prismaInstance.$transaction([
+            this.prismaInstance.product.count({
                 where: p.where
             }),
-            prisma.product.findMany({
+            this.prismaInstance.product.findMany({
                 where: p.where,
                 orderBy: p.orderBy,
                 take: p.perPage,
@@ -60,14 +61,14 @@ export default class ProductPrisma implements IProductRepository {
     }
 
     async updateProduct(p: TUpdateProductParams): Promise<TProductIdReponse> {
-        const product = await prisma.product.update({
+        const product = await this.prismaInstance.product.update({
             where: {
                 id: p.id
             },
             data: {
-                name: p.name || '',
-                price: p.price || 0,
-                stock: p.stock || 0
+                name: p.name,
+                price: p.price,
+                stock: p.stock
             },
             select: {
                 id: true

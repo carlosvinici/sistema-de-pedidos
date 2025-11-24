@@ -2,17 +2,15 @@ import type { ProductModel } from "./ProductModel.js";
 
 export type TCreateProductParms = {
   name: string;
-  description: string;
   price: number;
   stock: number;
 };
 
 export type TUpdateProductParams = {
   id: number;
-  name?: string;
-  description?: string;
-  price?: number;
-  stock?: number;
+  name: string;
+  price: number;
+  stock: number;
 };
 
 export type TGetProductParams = {
